@@ -17,7 +17,7 @@ API untuk manajemen Leads dengan fitur lengkap termasuk authentication, authoriz
 ## 🚀 Tech Stack
 
 - **Laravel**: 11.x
-- **PHP**: 8.2.2
+- **PHP**: 8.3
 - **Database**: MySQL
 - **Authentication**: Laravel Sanctum
 - **API**: RESTful API
