@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solutif Leads Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .login-form,
+        .dashboard {
+            display: none;
+        }
+
+        .login-form.active,
+        .dashboard.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .user-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info h3 {
+            margin-bottom: 5px;
+        }
+
+        .leads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .lead-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            transition: transform 0.3s;
+        }
+
+        .lead-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .lead-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .lead-card p {
+            color: #666;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .status-new {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-contacted {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-in_progress {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+
+        .status-converted {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .status-closed {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .status-unqualified {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: #667eea;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .phone-inputs {
+            margin-bottom: 20px;
+        }
+
+        .phone-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .phone-input-group input {
+            flex: 1;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Solutif Leads Management</h1>
+            <p>Sistem Manajemen Leads dengan API Laravel</p>
+        </div>
+
+        <!-- Login Form -->
+        <div class="card login-form active" id="loginForm">
+            <h2 style="margin-bottom: 20px; color: #667eea;">Login</h2>
+            <div id="loginAlert"></div>
+            <form onsubmit="login(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" value="admin@solutif.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" value="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                <strong>Default Users:</strong><br>
+                Admin: admin@solutif.com / password<br>
+                User: user@solutif.com / password
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard" id="dashboard">
+            <div class="user-info">
+                <div>
+                    <h3 id="userName"></h3>
+                    <p id="userRole"></p>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+
+            <div class="card">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('leads')">📋 Leads</button>
+                    <button class="tab" onclick="switchTab('create')">➕ Create Lead</button>
+                </div>
+
+                <div id="dashboardAlert"></div>
+
+                <!-- Leads List Tab -->
+                <div id="leadsTab">
+                    <div style="margin-bottom: 20px;">
+                        <input type="text" id="searchInput" placeholder="Search leads..."
+                            style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px;"
+                            onkeyup="searchLeads()">
+                    </div>
+                    <div id="leadsContainer" class="loading">Loading leads...</div>
+                </div>
+
+                <!-- Create Lead Tab -->
+                <div id="createTab" style="display: none;">
+                    <form onsubmit="createLead(event)">
+                        <div class="form-group">
+                            <label>Lead Name *</label>
+                            <input type="text" id="leadName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Lead Description</label>
+                            <textarea id="leadDescription" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Customer Name *</label>
+                            <input type="text" id="customerName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Customer Address</label>
+                            <textarea id="customerAddress" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Province</label>
+                            <select id="provinceId" onchange="loadRegencies()">
+                                <option value="">Select Province</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Regency</label>
+                            <select id="regencyId" onchange="loadDistricts()">
+                                <option value="">Select Regency</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>District</label>
+                            <select id="districtId" onchange="loadVillages()">
+                                <option value="">Select District</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Village</label>
+                            <select id="villageId">
+                                <option value="">Select Village</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Postal Code</label>
+                            <input type="text" id="postalCode">
+                        </div>
+                        <div class="form-group">
+                            <label>Product</label>
+                            <select id="productId">
+                                <option value="">Select Product</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Numbers *</label>
+                            <div id="phoneInputs">
+                                <div class="phone-input-group">
+                                    <input type="text" class="phone-input" placeholder="e.g., 081234567890" required>
+                                    <button type="button" class="btn btn-danger btn-sm"
+                                        onclick="removePhone(this)">Remove</button>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="addPhoneInput()">+ Add
+                                Phone</button>
+                        </div>
+                        <button type="submit" class="btn btn-success">Create Lead</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lead Detail Modal -->
+    <div class="modal" id="leadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Lead Details</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="leadDetails"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin + '/api';
+        let authToken = localStorage.getItem('authToken');
+        let currentUser = null;
+        let allLeads = [];
+
+        // Check if already logged in
+        if (authToken) {
+            checkAuth();
+        }
+
+        async function login(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    authToken = data.token;
+                    localStorage.setItem('authToken', authToken);
+                    currentUser = data.user;
+                    showDashboard();
+                } else {
+                    showAlert('loginAlert', data.message || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showAlert('loginAlert', 'Connection error: ' + error.message, 'error');
+            }
+        }
+
+        async function checkAuth() {
+            try {
+                const response = await fetch(`${API_BASE}/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    currentUser = data.user;
+                    showDashboard();
+                } else {
+                    logout();
+                }
+            } catch (error) {
+                logout();
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('dashboard').classList.add('active');
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userRole').textContent = `Role: ${currentUser.role.name}`;
+            loadLeads();
+            loadLOVData();
+        }
+
+        function logout() {
+            localStorage.removeItem('authToken');
+            authToken = null;
+            currentUser = null;
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('loginForm').classList.add('active');
+        }
+
+        async function loadLeads() {
+            try {
+                const response = await fetch(`${API_BASE}/leads`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                allLeads = data.data;
+                displayLeads(allLeads);
+            } catch (error) {
+                document.getElementById('leadsContainer').innerHTML =
+                    '<p style="color: red;">Error loading leads: ' + error.message + '</p>';
+            }
+        }
+
+        function displayLeads(leads) {
+            const container = document.getElementById('leadsContainer');
+
+            if (leads.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">No leads found</p>';
+                return;
+            }
+
+            container.innerHTML = '<div class="leads-grid">' + leads.map(lead => `
+                <div class="lead-card">
+                    <h4>${lead.lead_name}</h4>
+                    <p><strong>Customer:</strong> ${lead.customer_name}</p>
+                    <p><strong>Product:</strong> ${lead.product ? lead.product.name : 'N/A'}</p>
+                    <p><strong>Location:</strong> ${lead.province ? lead.province.name : 'N/A'}</p>
+                    <p><strong>Phone:</strong> ${lead.phones.map(p => p.phone_number).join(', ')}</p>
+                    <span class="status-badge status-${lead.status}">${lead.status.replace('_', ' ').toUpperCase()}</span>
+                    <div style="margin-top: 15px;">
+                        <button class="btn btn-primary btn-sm" onclick="viewLead(${lead.id})">View Details</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteLead(${lead.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('') + '</div>';
+        }
+
+        function searchLeads() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allLeads.filter(lead =>
+                lead.lead_name.toLowerCase().includes(query) ||
+                lead.customer_name.toLowerCase().includes(query)
+            );
+            displayLeads(filtered);
+        }
+
+        async function viewLead(id) {
+            try {
+                const response = await fetch(`${API_BASE}/leads/${id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                const lead = data.data;
+
+                document.getElementById('leadDetails').innerHTML = `
+                    <div style="line-height: 1.8;">
+                        <p><strong>Lead Name:</strong> ${lead.lead_name}</p>
+                        <p><strong>Description:</strong> ${lead.lead_description || 'N/A'}</p>
+                        <p><strong>Customer:</strong> ${lead.customer_name}</p>
+                        <p><strong>Address:</strong> ${lead.customer_address || 'N/A'}</p>
+                        <p><strong>Province:</strong> ${lead.province ? lead.province.name : 'N/A'}</p>
+                        <p><strong>Regency:</strong> ${lead.regency ? lead.regency.name : 'N/A'}</p>
+                        <p><strong>District:</strong> ${lead.district ? lead.district.name : 'N/A'}</p>
+                        <p><strong>Village:</strong> ${lead.village ? lead.village.name : 'N/A'}</p>
+                        <p><strong>Postal Code:</strong> ${lead.postal_code || 'N/A'}</p>
+                        <p><strong>Product:</strong> ${lead.product ? lead.product.name : 'N/A'}</p>
+                        <p><strong>Price:</strong> Rp ${lead.product ? parseInt(lead.product.price).toLocaleString('id-ID') : 'N/A'}</p>
+                        <p><strong>Phone Numbers:</strong> ${lead.phones.map(p => p.phone_number).join(', ')}</p>
+                        <p><strong>Status:</strong> <span class="status-badge status-${lead.status}">${lead.status.replace('_', ' ').toUpperCase()}</span></p>
+                        <p><strong>Created by:</strong> ${lead.user.name}</p>
+                    </div>
+                `;
+
+                document.getElementById('leadModal').classList.add('active');
+            } catch (error) {
+                showAlert('dashboardAlert', 'Error loading lead details', 'error');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('leadModal').classList.remove('active');
+        }
+
+        async function deleteLead(id) {
+            if (!confirm('Are you sure you want to delete this lead?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/leads/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    showAlert('dashboardAlert', 'Lead deleted successfully', 'success');
+                    loadLeads();
+                } else {
+                    const data = await response.json();
+                    showAlert('dashboardAlert', data.message || 'Failed to delete lead', 'error');
+                }
+            } catch (error) {
+                showAlert('dashboardAlert', 'Error deleting lead', 'error');
+            }
+        }
+
+        async function createLead(e) {
+            e.preventDefault();
+
+            const phoneInputs = document.querySelectorAll('.phone-input');
+            const phoneNumbers = Array.from(phoneInputs).map(input => input.value).filter(v => v);
+
+            const leadData = {
+                lead_name: document.getElementById('leadName').value,
+                lead_description: document.getElementById('leadDescription').value,
+                customer_name: document.getElementById('customerName').value,
+                customer_address: document.getElementById('customerAddress').value,
+                province_id: document.getElementById('provinceId').value || null,
+                regency_id: document.getElementById('regencyId').value || null,
+                district_id: document.getElementById('districtId').value || null,
+                village_id: document.getElementById('villageId').value || null,
+                postal_code: document.getElementById('postalCode').value,
+                product_id: document.getElementById('productId').value || null,
+                phone_numbers: phoneNumbers
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/leads`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(leadData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('dashboardAlert', 'Lead created successfully!', 'success');
+                    e.target.reset();
+                    switchTab('leads');
+                    loadLeads();
+                } else {
+                    showAlert('dashboardAlert', data.message || 'Failed to create lead', 'error');
+                }
+            } catch (error) {
+                showAlert('dashboardAlert', 'Error creating lead: ' + error.message, 'error');
+            }
+        }
+
+        async function loadLOVData() {
+            // Load provinces
+            const provinces = await fetchAPI('/lov/provinces');
+            populateSelect('provinceId', provinces.data, 'id', 'name');
+
+            // Load products
+            const products = await fetchAPI('/lov/products');
+            populateSelect('productId', products.data, 'id', item => `${item.name} - Rp ${parseInt(item.price).toLocaleString('id-ID')}`);
+        }
+
+        async function loadRegencies() {
+            const provinceId = document.getElementById('provinceId').value;
+            if (!provinceId) return;
+
+            const regencies = await fetchAPI(`/lov/regencies?province_id=${provinceId}`);
+            populateSelect('regencyId', regencies.data, 'id', 'name');
+            document.getElementById('districtId').innerHTML = '<option value="">Select District</option>';
+            document.getElementById('villageId').innerHTML = '<option value="">Select Village</option>';
+        }
+
+        async function loadDistricts() {
+            const regencyId = document.getElementById('regencyId').value;
+            if (!regencyId) return;
+
+            const districts = await fetchAPI(`/lov/districts?regency_id=${regencyId}`);
+            populateSelect('districtId', districts.data, 'id', 'name');
+            document.getElementById('villageId').innerHTML = '<option value="">Select Village</option>';
+        }
+
+        async function loadVillages() {
+            const districtId = document.getElementById('districtId').value;
+            if (!districtId) return;
+
+            const villages = await fetchAPI(`/lov/villages?district_id=${districtId}`);
+            populateSelect('villageId', villages.data, 'id', 'name');
+        }
+
+        async function fetchAPI(endpoint) {
+            const response = await fetch(`${API_BASE}${endpoint}`, {
+                headers: {
+                    'Authorization': `Bearer ${authToken}`,
+                    'Accept': 'application/json'
+                }
+            });
+            return await response.json();
+        }
+
+        function populateSelect(selectId, items, valueKey, labelKey) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">Select...</option>';
+            items.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item[valueKey];
+                option.textContent = typeof labelKey === 'function' ? labelKey(item) : item[labelKey];
+                select.appendChild(option);
+            });
+        }
+
+        function addPhoneInput() {
+            const container = document.getElementById('phoneInputs');
+            const div = document.createElement('div');
+            div.className = 'phone-input-group';
+            div.innerHTML = `
+                <input type="text" class="phone-input" placeholder="e.g., 081234567890">
+                <button type="button" class="btn btn-danger btn-sm" onclick="removePhone(this)">Remove</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removePhone(button) {
+            const container = document.getElementById('phoneInputs');
+            if (container.children.length > 1) {
+                button.parentElement.remove();
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (tab === 'leads') {
+                document.getElementById('leadsTab').style.display = 'block';
+                document.getElementById('createTab').style.display = 'none';
+            } else {
+                document.getElementById('leadsTab').style.display = 'none';
+                document.getElementById('createTab').style.display = 'block';
+            }
+        }
+
+        function showAlert(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => container.innerHTML = '', 5000);
+        }
+    </script>
+</body>
+
+</html>

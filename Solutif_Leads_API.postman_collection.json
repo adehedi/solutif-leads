@@ -1,0 +1,683 @@
+{
+	"info": {
+		"_postman_id": "solutif-leads-api",
+		"name": "Solutif Leads API",
+		"description": "API Collection for Solutif Leads Management System\n\n## Authentication\nThis API uses Laravel Sanctum for authentication. After login, use the returned token in the Authorization header as Bearer token.\n\n## Default Users\n- **Admin**: admin@solutif.com / password\n- **User 1**: user@solutif.com / password\n- **User 2**: user2@solutif.com / password\n\n## Base URL\nhttp://localhost/api",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Register",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"New User\",\n    \"email\": \"newuser@example.com\",\n    \"password\": \"password\",\n    \"password_confirmation\": \"password\",\n    \"role_id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"register"
+							]
+						},
+						"description": "Register a new user. Role IDs: 1 = Admin, 2 = User"
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"auth_token\", jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@solutif.com\",\n    \"password\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"description": "Login with email and password. Returns user data and authentication token."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Current User",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/me",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"me"
+							]
+						},
+						"description": "Get current authenticated user information"
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"logout"
+							]
+						},
+						"description": "Logout and invalidate current token"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Leads",
+			"item": [
+				{
+					"name": "Get All Leads",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/leads",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"leads"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "new",
+									"description": "Filter by status",
+									"disabled": true
+								},
+								{
+									"key": "search",
+									"value": "Budi",
+									"description": "Search by lead name or customer name",
+									"disabled": true
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get all leads. Admin can see all leads, regular users can only see their own leads. Supports pagination, filtering by status, and search."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Lead Detail",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/leads/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"leads",
+								"1"
+							]
+						},
+						"description": "Get detailed information of a specific lead including all relationships (province, regency, district, village, product, phones)"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Lead",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"lead_name\": \"Lead KPR Pak Andi\",\n    \"lead_description\": \"Tertarik KPR untuk rumah pertama\",\n    \"customer_name\": \"Andi Wijaya\",\n    \"customer_address\": \"Jl. Kebon Jeruk No. 100\",\n    \"province_id\": 1,\n    \"regency_id\": 1,\n    \"district_id\": 1,\n    \"village_id\": 1,\n    \"postal_code\": \"12345\",\n    \"product_id\": 1,\n    \"phone_numbers\": [\n        \"081234567890\",\n        \"021-12345678\"\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/leads",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"leads"
+							]
+						},
+						"description": "Create a new lead. Phone numbers array is required (minimum 1 number). The lead will be automatically assigned to the authenticated user."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Lead",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"lead_name\": \"Lead KPR Pak Andi (Updated)\",\n    \"lead_description\": \"Sudah deal untuk KPR\",\n    \"customer_name\": \"Andi Wijaya\",\n    \"customer_address\": \"Jl. Kebon Jeruk No. 100A\",\n    \"province_id\": 1,\n    \"regency_id\": 1,\n    \"district_id\": 1,\n    \"village_id\": 1,\n    \"postal_code\": \"12345\",\n    \"product_id\": 1,\n    \"phone_numbers\": [\n        \"081234567890\",\n        \"021-12345678\",\n        \"081987654321\"\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/leads/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"leads",
+								"1"
+							]
+						},
+						"description": "Update lead information. Cannot update leads with status 'converted'. Admin can update all leads, regular users can only update their own."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Lead Status",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"contacted\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/leads/1/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"leads",
+								"1",
+								"status"
+							]
+						},
+						"description": "Update lead status. Valid statuses: new, contacted, unqualified, in_progress, converted, closed. Once a lead is 'converted', its status cannot be changed."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Lead",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/leads/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"leads",
+								"1"
+							]
+						},
+						"description": "Delete a lead. Admin can delete all leads, regular users can only delete their own."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "LOV (List of Values)",
+			"item": [
+				{
+					"name": "Get Provinces",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/lov/provinces",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"lov",
+								"provinces"
+							]
+						},
+						"description": "Get all provinces"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Regencies",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/lov/regencies",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"lov",
+								"regencies"
+							],
+							"query": [
+								{
+									"key": "province_id",
+									"value": "1",
+									"description": "Filter by province ID",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get all regencies. Can be filtered by province_id"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Districts",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/lov/districts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"lov",
+								"districts"
+							],
+							"query": [
+								{
+									"key": "regency_id",
+									"value": "1",
+									"description": "Filter by regency ID",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get all districts. Can be filtered by regency_id"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Villages",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/lov/villages",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"lov",
+								"villages"
+							],
+							"query": [
+								{
+									"key": "district_id",
+									"value": "1",
+									"description": "Filter by district ID",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get all villages. Can be filtered by district_id"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Products",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/lov/products",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"lov",
+								"products"
+							],
+							"query": [
+								{
+									"key": "search",
+									"value": "KPR",
+									"description": "Search by product name or code",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get all products. Can be searched by name or code"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Statuses",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/lov/statuses",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"lov",
+								"statuses"
+							]
+						},
+						"description": "Get all available lead statuses"
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost/solutif/public/api",
+			"type": "string"
+		},
+		{
+			"key": "auth_token",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
